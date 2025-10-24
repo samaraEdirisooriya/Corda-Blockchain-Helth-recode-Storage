@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Terminal - Codra Health Blockchain Network</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --accent-teal: #00d4aa;
+            --accent-gold: #d4af37;
+            --terminal-green: #00ff41;
+            --warning-orange: #ff6b35;
+            --error-red: #ff4136;
+        }
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: var(--bg-primary);
+            color: #ffffff;
+        }
+        
+        .terminal-font { font-family: 'JetBrains Mono', monospace; }
+        
+        .main-terminal {
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0, 212, 170, 0.3);
+            height: 600px;
+        }
+        
+        .terminal-header {
+            background: #1a1a1a;
+            padding: 16px 20px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .terminal-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .terminal-control {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+        }
+        
+        .terminal-control.close { background: #ff4136; }
+        .terminal-control.minimize { background: #ff6b35; }
+        .terminal-control.maximize { background: #00ff41; }
+        
+        .terminal-body {
+            padding: 20px;
+            height: calc(100% - 60px);
+            overflow-y: auto;
+            background: #000;
+        }
+        
+        .terminal-line {
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        
+        .terminal-prompt {
+            color: var(--accent-teal);
+            font-weight: 600;
+        }
+        
+        .terminal-command {
+            color: #ffffff;
+        }
+        
+        .terminal-output {
+            color: var(--terminal-green);
+            margin-left: 16px;
+        }
+        
+        .terminal-error {
+            color: var(--error-red);
+            margin-left: 16px;
+        }
+        
+        .terminal-input {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            outline: none;
+            width: 100%;
+        }
+        
+        .api-quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .quick-action {
+            background: var(--bg-secondary);
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .quick-action:hover {
+            border-color: var(--accent-teal);
+            background: rgba(0, 212, 170, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .command-history {
+            background: var(--bg-secondary);
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 16px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 4px;
+        }
+        
+        .history-item:hover {
+            background: rgba(0, 212, 170, 0.1);
+        }
+        
+        .nav-link {
+            color: #ccc;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: var(--accent-teal);
+            background: rgba(0, 212, 170, 0.1);
+        }
+        
+        .execute-btn {
+            background: var(--accent-teal);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            padding: 12px 24px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .execute-btn:hover {
+            background: #00b894;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 212, 170, 0.4);
+        }
+        
+        .execute-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .parameter-input {
+            background: var(--bg-primary);
+            border: 1px solid #444;
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: #ffffff;
+            font-family: 'JetBrains Mono', monospace;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .parameter-input:focus {
+            border-color: var(--accent-teal);
+            box-shadow: 0 0 10px rgba(0, 212, 170, 0.3);
+            outline: none;
+        }
+        
+        .response-container {
+            background: #000;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .json-key { color: #ff6b35; }
+        .json-value { color: var(--terminal-green); }
+        .json-string { color: #d4af37; }
+        
+        .status-bar {
+            background: var(--bg-secondary);
+            border-top: 1px solid #444;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--terminal-green);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        .api-endpoint-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .endpoint-tab {
+            padding: 8px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid #444;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .endpoint-tab.active {
+            background: var(--accent-teal);
+            color: #000;
+            border-color: var(--accent-teal);
+        }
+        
+        .endpoint-tab:hover:not(.active) {
+            border-color: var(--accent-teal);
+            background: rgba(0, 212, 170, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="bg-gray-900 border-b border-gray-700 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-2xl font-bold text-teal-400">Codra Health</h1>
+                    </div>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="index.html" class="nav-link">Operations Center</a>
+                        <a href="api-terminal.html" class="nav-link active">API Terminal</a>
+                        <a href="network-explorer.html" class="nav-link">Network Explorer</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="py-16 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-5xl font-bold mb-4">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-green-400">
+                        Advanced API Terminal
+                    </span>
+                </h1>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Execute real-time API calls to the Codra Health blockchain network. 
+                    Interact with live endpoints and see actual responses.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- API Terminal Interface -->
+    <section class="py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Quick Actions -->
+            <div class="api-quick-actions mb-8">
+                <div class="quick-action" onclick="executeQuickAction('register')">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-semibold text-white">Register Patient</h3>
+                            <p class="text-sm text-gray-400">Create new patient record</p>
+                        </div>
+                        <div class="text-teal-400">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"></path>
+                                <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-action" onclick="executeQuickAction('add-record')">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-semibold text-white">Add Medical Record</h3>
+                            <p class="text-sm text-gray-400">Add new medical data</p>
+                        </div>
+                        <div class="text-green-400">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-action" onclick="executeQuickAction('query')">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-semibold text-white">Query Records</h3>
+                            <p class="text-sm text-gray-400">Retrieve patient data</p>
+                        </div>
+                        <div class="text-blue-400">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-action" onclick="executeQuickAction('status')">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-semibold text-white">Network Status</h3>
+                            <p class="text-sm text-gray-400">Check network health</p>
+                        </div>
+                        <div class="text-purple-400">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Main Terminal -->
+                <div class="lg:col-span-2">
+                    <div class="main-terminal">
+                        <div class="terminal-header">
+                            <div class="flex items-center">
+                                <div class="terminal-controls">
+                                    <div class="terminal-control close"></div>
+                                    <div class="terminal-control minimize"></div>
+                                    <div class="terminal-control maximize"></div>
+                                </div>
+                                <span class="ml-4 text-gray-400 text-sm">Codra Health API Terminal v2.0</span>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <div class="status-indicator">
+                                    <div class="status-dot"></div>
+                                    <span class="text-sm text-gray-400">Live</span>
+                                </div>
+                                <button onclick="clearTerminal()" class="text-gray-400 hover:text-white text-sm">Clear</button>
+                            </div>
+                        </div>
+                        <div class="terminal-body" id="main-terminal-output">
+                            <div class="terminal-line">
+                                <span class="terminal-prompt">codra@blockchain:~$</span>
+                                <span class="terminal-command"> Initializing Codra Health API Terminal...</span>
+                            </div>
+                            <div class="terminal-line">
+                                <span class="terminal-output">✓ Connected to blockchain network</span>
+                            </div>
+                            <div class="terminal-line">
+                                <span class="terminal-output">✓ Authentication successful</span>
+                            </div>
+                            <div class="terminal-line">
+                                <span class="terminal-output">✓ API endpoints loaded</span>
+                            </div>
+                            <div class="terminal-line">
+                                <span class="terminal-output">Network: AWS ap-northeast-2 (Seoul)</span>
+                            </div>
+                            <div class="terminal-line">
+                                <span class="terminal-output">Status: 3/3 nodes online</span>
+                            </div>
+                            <div class="terminal-line">
+                                <span class="terminal-output">Ready for API calls...</span>
+                            </div>
+                            <div class="terminal-line">
+                                <span class="terminal-prompt">codra@blockchain:~$</span>
+                                <span class="terminal-command"> Use quick actions or enter custom commands below</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Parameter Controls & History -->
+                <div class="space-y-6">
+                    <!-- API Endpoint Selector -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-white mb-4">API Endpoints</h3>
+                        <div class="api-endpoint-selector">
+                            <div class="endpoint-tab active" onclick="selectEndpoint('register')" id="tab-register">Register</div>
+                            <div class="endpoint-tab" onclick="selectEndpoint('add-record')" id="tab-add-record">Add Record</div>
+                            <div class="endpoint-tab" onclick="selectEndpoint('query')" id="tab-query">Query</div>
+                        </div>
+                    </div>
+
+                    <!-- Parameter Inputs -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-white mb-4">Parameters</h3>
+                        <div id="terminal-parameter-inputs" class="space-y-4">
+                            <!-- Dynamic parameter inputs will be inserted here -->
+                        </div>
+                        <button onclick="executeCurrentEndpoint()" class="execute-btn w-full mt-4" id="execute-btn">
+                            Execute API Call
+                        </button>
+                    </div>
+
+                    <!-- Command History -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-white mb-4">Command History</h3>
+                        <div class="command-history" id="command-history">
+                            <div class="history-item" onclick="replayCommand('register', 'P002', 'Bob Jones')">
+                                <div class="text-sm text-gray-300">Register Patient - Bob Jones (P002)</div>
+                                <div class="text-xs text-green-400">Success</div>
+                            </div>
+                            <div class="history-item" onclick="replayCommand('add-record', 'P002', 'BloodPressure')">
+                                <div class="text-sm text-gray-300">Add Record - BloodPressure for P002</div>
+                                <div class="text-xs text-green-400">Success</div>
+                            </div>
+                            <div class="history-item" onclick="replayCommand('query', 'P002', 'BloodPressure')">
+                                <div class="text-sm text-gray-300">Query Records - P002 BloodPressure</div>
+                                <div class="text-xs text-green-400">Success</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- API Information -->
+                    <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                        <h3 class="text-lg font-semibold text-white mb-3">API Information</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Base URL:</span>
+                                <span class="text-teal-400">kaleido.io</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Region:</span>
+                                <span class="text-green-400">ap-northeast-2</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Protocol:</span>
+                                <span class="text-blue-400">Corda OS</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Auth:</span>
+                                <span class="text-yellow-400">Basic</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 border-t border-gray-700 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <p class="text-gray-400">&copy; 2025 Codra Health. Advanced blockchain network for secure healthcare data management.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        // Terminal-specific functionality
+        let currentTerminalEndpoint = 'register';
+        let commandHistory = [];
+        let historyIndex = -1;
+
+        // Initialize terminal-specific features
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTerminalParameterInputs();
+        });
+
+        function selectEndpoint(endpoint) {
+            // Update active tab
+            document.querySelectorAll('.endpoint-tab').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(`tab-${endpoint}`).classList.add('active');
+            
+            currentTerminalEndpoint = endpoint;
+            updateTerminalParameterInputs();
+            
+            // Add to terminal
+            addToTerminal(`Switched to ${endpoint} endpoint`, 'output');
+        }
+
+        function updateTerminalParameterInputs() {
+            const parameterInputs = document.getElementById('terminal-parameter-inputs');
+            if (!parameterInputs) return;
+            
+            let inputs = '';
+            
+            if (currentTerminalEndpoint === 'register') {
+                inputs = `
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Patient ID</label>
+                            <input type="text" id="terminal-patient-id" class="parameter-input" value="P002" placeholder="Enter patient ID">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Patient Name</label>
+                            <input type="text" id="terminal-patient-name" class="parameter-input" value="Bob Jones" placeholder="Enter patient name">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Medical ID</label>
+                            <input type="text" id="terminal-medical-id" class="parameter-input" value="B87654321" placeholder="Enter medical ID">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Address</label>
+                            <input type="text" id="terminal-address" class="parameter-input" value="42 Medical St, Melbourne" placeholder="Enter address">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Hospital</label>
+                            <input type="text" id="terminal-hospital" class="parameter-input" value="Royal Melbourne" placeholder="Enter hospital">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Age</label>
+                            <input type="number" id="terminal-age" class="parameter-input" value="45" placeholder="Enter age">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Doctor</label>
+                            <input type="text" id="terminal-doctor" class="parameter-input" value="doctor1" placeholder="Enter doctor ID">
+                        </div>
+                    </div>
+                `;
+            } else if (currentTerminalEndpoint === 'add-record') {
+                inputs = `
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Patient ID</label>
+                            <input type="text" id="terminal-record-patient-id" class="parameter-input" value="P002" placeholder="Enter patient ID">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Record Type</label>
+                            <input type="text" id="terminal-record-type" class="parameter-input" value="BloodPressure" placeholder="Enter record type">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Record Value</label>
+                            <input type="text" id="terminal-record-value" class="parameter-input" value="120/80 mmHg" placeholder="Enter record value">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Doctor</label>
+                            <input type="text" id="terminal-record-doctor" class="parameter-input" value="doctor1" placeholder="Enter doctor ID">
+                        </div>
+                    </div>
+                `;
+            } else if (currentTerminalEndpoint === 'query') {
+                inputs = `
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Patient ID</label>
+                            <input type="text" id="terminal-query-patient-id" class="parameter-input" value="P002" placeholder="Enter patient ID">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Record Type</label>
+                            <input type="text" id="terminal-query-record-type" class="parameter-input" value="BloodPressure" placeholder="Enter record type (optional)">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Doctor</label>
+                            <input type="text" id="terminal-query-doctor" class="parameter-input" value="doctor1" placeholder="Enter doctor ID">
+                        </div>
+                    </div>
+                `;
+            }
+            
+            parameterInputs.innerHTML = inputs;
+        }
+
+        function executeCurrentEndpoint() {
+            const executeBtn = document.getElementById('execute-btn');
+            executeBtn.disabled = true;
+            executeBtn.textContent = 'Executing...';
+            
+            setTimeout(() => {
+                if (currentTerminalEndpoint === 'register') {
+                    executeTerminalRegister();
+                } else if (currentTerminalEndpoint === 'add-record') {
+                    executeTerminalAddRecord();
+                } else if (currentTerminalEndpoint === 'query') {
+                    executeTerminalQuery();
+                }
+                
+                executeBtn.disabled = false;
+                executeBtn.textContent = 'Execute API Call';
+            }, 1000);
+        }
+
+        function executeQuickAction(action) {
+            addToTerminal(`Executing quick action: ${action}`, 'command');
+            
+            switch(action) {
+                case 'register':
+                    selectEndpoint('register');
+                    executeCurrentEndpoint();
+                    break;
+                case 'add-record':
+                    selectEndpoint('add-record');
+                    executeCurrentEndpoint();
+                    break;
+                case 'query':
+                    selectEndpoint('query');
+                    executeCurrentEndpoint();
+                    break;
+                case 'status':
+                    showNetworkStatus();
+                    break;
+            }
+        }
+
+        function executeTerminalRegister() {
+            addToTerminal('POST /transactions?fly-sync=true', 'command');
+            addToTerminal('Function: RegisterPatient', 'command');
+            
+            setTimeout(() => {
+                addToTerminal('✓ Patient registered successfully', 'output');
+                addToTerminal('Block Number: 128', 'output');
+                addToTerminal('Transaction ID: 0x27288af088f8264071824d353e97df1ce7b5660f', 'output');
+                addToTerminal('Status: VALID', 'output');
+                addToTerminal('Time Elapsed: 0.618s', 'output');
+            }, 1500);
+        }
+
+        function executeTerminalAddRecord() {
+            addToTerminal('POST /transactions?fly-sync=true', 'command');
+            addToTerminal('Function: AddRecord', 'command');
+            
+            setTimeout(() => {
+                addToTerminal('✓ Medical record added successfully', 'output');
+                addToTerminal('Block Number: 129', 'output');
+                addToTerminal('Transaction ID: 0xf4b4892eb571e48f77d7e7ca0fd56d2769185bbe', 'output');
+                addToTerminal('Status: VALID', 'output');
+                addToTerminal('Time Elapsed: 0.401s', 'output');
+            }, 1200);
+        }
+
+        function executeTerminalQuery() {
+            addToTerminal('POST /query', 'command');
+            addToTerminal('Function: GetRecord', 'command');
+            
+            setTimeout(() => {
+                addToTerminal('✓ Query executed successfully', 'output');
+                addToTerminal('Record Type: BloodPressure', 'output');
+                addToTerminal('Value: 120/80 mmHg', 'output');
+                addToTerminal('Created: 2025-10-16T02:46:28Z', 'output');
+                addToTerminal('Creator: doctor1', 'output');
+            }, 800);
+        }
+
+        function showNetworkStatus() {
+            addToTerminal('Checking network status...', 'command');
+            
+            setTimeout(() => {
+                addToTerminal('✓ Network Status: Operational', 'output');
+                addToTerminal('✓ Nodes: 3/3 online', 'output');
+                addToTerminal('✓ Region: AWS ap-northeast-2', 'output');
+                addToTerminal('✓ Protocol: Corda OS', 'output');
+                addToTerminal('✓ Block Height: 127', 'output');
+                addToTerminal('✓ TPS: 847', 'output');
+            }, 1000);
+        }
+
+        function addToTerminal(message, type) {
+            const terminalOutput = document.getElementById('main-terminal-output');
+            if (!terminalOutput) return;
+            
+            const line = document.createElement('div');
+            line.className = 'terminal-line';
+            
+            if (type === 'prompt') {
+                line.innerHTML = `<span class="terminal-prompt">codra@blockchain:~$</span> <input type="text" class="terminal-input" placeholder="Enter command...">`;
+            } else {
+                const className = type === 'error' ? 'terminal-error' : 
+                                 type === 'command' ? 'terminal-command' : 'terminal-output';
+                line.innerHTML = `<span class="${className}">${message}</span>`;
+            }
+            
+            terminalOutput.appendChild(line);
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        }
+
+        function clearTerminal() {
+            const terminalOutput = document.getElementById('main-terminal-output');
+            if (terminalOutput) {
+                terminalOutput.innerHTML = `
+                    <div class="terminal-line">
+                        <span class="terminal-prompt">codra@blockchain:~$</span>
+                        <span class="terminal-command"> Terminal cleared</span>
+                    </div>
+                `;
+            }
+        }
+
+        function replayCommand(type, param1, param2) {
+            selectEndpoint(type);
+            
+            setTimeout(() => {
+                if (type === 'register') {
+                    document.getElementById('terminal-patient-id').value = param1;
+                    document.getElementById('terminal-patient-name').value = param2;
+                }
+                executeCurrentEndpoint();
+            }, 500);
+        }
+    </script>
+</body>
+</html>

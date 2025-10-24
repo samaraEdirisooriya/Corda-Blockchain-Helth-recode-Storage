@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Tutorial - Codra Health Blockchain Network</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .code-font { font-family: 'JetBrains Mono', monospace; }
+        .gradient-bg { background: linear-gradient(135deg, #0D4F4C 0%, #7FB069 100%); }
+        .tab-active { background: #0D4F4C; color: white; }
+        .tab-inactive { background: #f8fafc; color: #64748b; }
+        .tab-inactive:hover { background: #e2e8f0; }
+        .response-success { border-left: 4px solid #10b981; }
+        .response-error { border-left: 4px solid #ef4444; }
+        .parameter-input { transition: all 0.2s ease; }
+        .parameter-input:focus { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(13, 79, 76, 0.15); }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-2xl font-bold text-teal-800">Codra Health</h1>
+                    </div>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="index.html" class="text-gray-600 hover:text-teal-800 px-3 py-2 rounded-md">Dashboard</a>
+                        <a href="api-tutorial.html" class="text-teal-800 font-medium px-3 py-2 rounded-md">API Tutorial</a>
+                        <a href="network-explorer.html" class="text-gray-600 hover:text-teal-800 px-3 py-2 rounded-md">Network Explorer</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="gradient-bg text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-5xl font-bold mb-4">Interactive API Tutorial</h1>
+                <p class="text-xl text-gray-100 max-w-3xl mx-auto">
+                    Learn how to interact with the Codra Health blockchain network through hands-on examples. 
+                    Modify parameters, execute requests, and see real-time responses.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tutorial Navigation -->
+    <div class="bg-white border-b border-gray-200 sticky top-16 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-8">
+                <button onclick="switchTutorial('register')" id="tab-register" class="tab-active px-6 py-4 font-semibold border-b-2 border-teal-600">
+                    Register Patient
+                </button>
+                <button onclick="switchTutorial('add-record')" id="tab-add-record" class="tab-inactive px-6 py-4 font-semibold border-b-2 border-transparent">
+                    Add Medical Record
+                </button>
+                <button onclick="switchTutorial('query')" id="tab-query" class="tab-inactive px-6 py-4 font-semibold border-b-2 border-transparent">
+                    Query Records
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tutorial Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <!-- Register Patient Tutorial -->
+        <div id="tutorial-register" class="tutorial-content">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Parameter Input -->
+                <div class="bg-white rounded-xl shadow-lg p-8 border border-gray-100">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6">Register New Patient</h3>
+                    <p class="text-gray-600 mb-6">Fill in the patient details to create a new medical record on the blockchain.</p>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Patient ID</label>
+                            <input type="text" id="patient-id" value="P002" class="parameter-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Patient Name</label>
+                            <input type="text" id="patient-name" value="Bob Jones" class="parameter-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Medical ID</label>
+                            <input type="text" id="medical-id" value="B87654321" class="parameter-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                            <input type="text" id="address" value="42 Medical St, Melbourne" class="parameter-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Hospital</label>
+                            <input type="text" id="hospital" value="Royal Melbourne" class="parameter-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Age</label>
+                            <input type="number" id="age" value="45" class="parameter-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Doctor</label>
+                            <input type="text" id="doctor" value="doctor1" class="parameter-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                        </div>
+                        
+                        <button onclick="executeRegisterPatient()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                            Execute Registration
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Code Preview -->
+                <div class="bg-white rounded-xl shadow-lg p-8 border border-gray-100">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6">API Request</h3>
+                    <div class="mb-4">
+                        <span class="inline-block bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm font-medium">POST</span>
+                        <span class="code-font text-sm text-gray-600 ml-2">/transactions?fly-sync=true</span>
+                    </div>
+                    
+                    <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
+                        <pre class="code-font text-sm text-gray-300"><code id="register-code">{
+  "headers": {
+    "type": "SendTransaction",
+    "signer": "doctor1",
+    "channel": "default-channel",
+    "chaincode": "health_record_storage"
+  },
+  "func": "RegisterPatient",
+  "args": [
+    "P002",
+    "Bob Jones",
+    "B87654321",
+    "42 Medical St, Melbourne",
+    "Royal Melbourne",
+    "45",
+    "doctor1"
+  ],
+  "init": false
+}</code></pre>
+                    </div>
+
+                    <div class="mt-6">
+                        <h4 class="text-lg font-semibold text-gray-700 mb-3">cURL Command</h4>
+                        <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
+                            <pre class="code-font text-sm text-gray-300"><code id="register-curl">curl -X 'POST' \
+  'https://a0jpqq5zam-a0w8nsa04l-connect.au0-aws-ws.kaleido.io/transactions?fly-sync=true' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -H 'Authorization: Basic YTB0c2s4bGNycjpBY3hzQklENFVHSl9FMGhNclIycmRKczJjUS0xMmV6c0Nyb05kQkphNVR3' \
+  -d '{
+  "headers": {
+    "type": "SendTransaction",
+    "signer": "doctor1",
+    "channel": "default-channel",
+    "chaincode": "health_record_storage"
+  },
+  "func": "RegisterPatient",
+  "args": [
+    "P002",
+    "Bob Jones",
+    "B87654321",
+    "42 Medical St, Melbourne",
+    "Royal Melbourne",
+    "45",
+    "doctor1"
+  ],
+  "init": false
+}'</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Response Section -->
+            <div id="register-response" class="mt-8 bg-white rounded-xl shadow-lg p-8 border border-gray-100 hidden">
+                <h3 class="text-2xl font-bold text-gray-900 mb-6">Response</h3>
+                <div class="response-success bg-green-50 p-4 rounded-lg mb-4">
+                    <div class="flex items-center">
+                        <span class="inline-block w-3 h-3 bg-green-500 rounded-full mr-2"></span>
+                        <span class="font-semibold text-green-800">Success: 200 OK</span>
+                    </div>
+                </div>
+                <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
+                    <pre class="code-font text-sm text-gray-300"><code id="register-response-content"></code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Medical Record Tutorial -->
+        <div id="tutorial-add-record" class="tutorial-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Parameter Input -->
+                <div class="bg-white rounded-xl shadow-lg p-8 border border-gray-100">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6">Add Medical Record</h3>
+                    <p class="text-gray-600 mb-6">Add a new medical record for an existing patient on the blockchain.</p>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Patient ID</label>
+                            <input type="text" id="record-patient-id" value="P002" class="parameter-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Record Type</label>
+                            <input type="text" id="record-type" value="BloodPressure" class="parameter-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Record Value</label>
+                            <input type="text" id="record-value" value="120/80 mmHg" class="parameter-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Doctor</label>
+                            <input type="text" id="record-doctor" value="doctor1" class="parameter-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                        </div>
+                        
+                        <button onclick="executeAddRecord()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                            Add Medical Record
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Code Preview -->
+                <div class="bg-white rounded-xl shadow-lg p-8 border border-gray-100">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6">API Request</h3>
+                    <div class="mb-4">
+                        <span class="inline-block bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm font-medium">POST</span>
+                        <span class="code-font text-sm text-gray-600 ml-2">/transactions?fly-sync=true</span>
+                    </div>
+                    
+                    <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
+                        <pre class="code-font text-sm text-gray-300"><code id="add-record-code">{
+  "headers": {
+    "type": "SendTransaction",
+    "signer": "doctor1",
+    "channel": "default-channel",
+    "chaincode": "health_record_storage"
+  },
+  "func": "AddRecord",
+  "args": [
+    "P002",
+    "BloodPressure",
+    "120/80 mmHg",
+    "doctor1"
+  ],
+  "init": false
+}</code></pre>
+                    </div>
+
+                    <div class="mt-6">
+                        <h4 class="text-lg font-semibold text-gray-700 mb-3">cURL Command</h4>
+                        <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
+                            <pre class="code-font text-sm text-gray-300"><code id="add-record-curl">curl -X 'POST' \
+  'https://a0jpqq5zam-a0w8nsa04l-connect.au0-aws-ws.kaleido.io/transactions?fly-sync=true' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -H 'Authorization: Basic YTB0c2s4bGNycjpBY3hzQklENFVHSl9FMGhNclIycmRKczJjUS0xMmV6c0Nyb05kQkphNVR3' \
+  -d '{
+  "headers": {
+    "type": "SendTransaction",
+    "signer": "doctor1",
+    "channel": "default-channel",
+    "chaincode": "health_record_storage"
+  },
+  "func": "AddRecord",
+  "args": [
+    "P002",
+    "BloodPressure",
+    "120/80 mmHg",
+    "doctor1"
+  ],
+  "init": false
+}'</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Response Section -->
+            <div id="add-record-response" class="mt-8 bg-white rounded-xl shadow-lg p-8 border border-gray-100 hidden">
+                <h3 class="text-2xl font-bold text-gray-900 mb-6">Response</h3>
+                <div class="response-success bg-green-50 p-4 rounded-lg mb-4">
+                    <div class="flex items-center">
+                        <span class="inline-block w-3 h-3 bg-green-500 rounded-full mr-2"></span>
+                        <span class="font-semibold text-green-800">Success: 200 OK</span>
+                    </div>
+                </div>
+                <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
+                    <pre class="code-font text-sm text-gray-300"><code id="add-record-response-content"></code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Query Records Tutorial -->
+        <div id="tutorial-query" class="tutorial-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Parameter Input -->
+                <div class="bg-white rounded-xl shadow-lg p-8 border border-gray-100">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6">Query Medical Records</h3>
+                    <p class="text-gray-600 mb-6">Retrieve medical records for a specific patient from the blockchain.</p>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Patient ID</label>
+                            <input type="text" id="query-patient-id" value="P002" class="parameter-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Record Type (Optional)</label>
+                            <input type="text" id="query-record-type" value="BloodPressure" class="parameter-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                            <p class="text-xs text-gray-500 mt-1">Leave empty to retrieve all records</p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Doctor</label>
+                            <input type="text" id="query-doctor" value="doctor1" class="parameter-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                        </div>
+                        
+                        <button onclick="executeQuery()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                            Query Records
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Code Preview -->
+                <div class="bg-white rounded-xl shadow-lg p-8 border border-gray-100">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6">API Request</h3>
+                    <div class="mb-4">
+                        <span class="inline-block bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">POST</span>
+                        <span class="code-font text-sm text-gray-600 ml-2">/query</span>
+                    </div>
+                    
+                    <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
+                        <pre class="code-font text-sm text-gray-300"><code id="query-code">{
+  "headers": {
+    "type": "SendTransaction",
+    "signer": "doctor1",
+    "channel": "default-channel",
+    "chaincode": "health_record_storage"
+  },
+  "func": "GetRecord",
+  "args": [
+    "P002",
+    "BloodPressure"
+  ],
+  "init": false
+}</code></pre>
+                    </div>
+
+                    <div class="mt-6">
+                        <h4 class="text-lg font-semibold text-gray-700 mb-3">cURL Command</h4>
+                        <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
+                            <pre class="code-font text-sm text-gray-300"><code id="query-curl">curl -X 'POST' \
+  'https://a0jpqq5zam-a0w8nsa04l-connect.au0-aws-ws.kaleido.io/query' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -H 'Authorization: Basic YTB0c2s4bGNycjpBY3hzQklENFVHSl9FMGhNclIycmRKczJjUS0xMmV6c0Nyb05kQkphNVR3' \
+  -d '{
+  "headers": {
+    "type": "SendTransaction",
+    "signer": "doctor1",
+    "channel": "default-channel",
+    "chaincode": "health_record_storage"
+  },
+  "func": "GetRecord",
+  "args": [
+    "P002",
+    "BloodPressure"
+  ],
+  "init": false
+}'</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Response Section -->
+            <div id="query-response" class="mt-8 bg-white rounded-xl shadow-lg p-8 border border-gray-100 hidden">
+                <h3 class="text-2xl font-bold text-gray-900 mb-6">Response</h3>
+                <div class="response-success bg-green-50 p-4 rounded-lg mb-4">
+                    <div class="flex items-center">
+                        <span class="inline-block w-3 h-3 bg-green-500 rounded-full mr-2"></span>
+                        <span class="font-semibold text-green-800">Success: 200 OK</span>
+                    </div>
+                </div>
+                <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
+                    <pre class="code-font text-sm text-gray-300"><code id="query-response-content"></code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <p class="text-gray-600">&copy; 2025 Codra Health. Blockchain network for secure healthcare data management.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>
